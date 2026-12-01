@@ -23,6 +23,12 @@ If using IntelliJ, run `DineFlowApplication` directly. If the log says `password
 
 Cloudinary upload is enabled when `CLOUDINARY_API_SECRET` is set for the cloud name and API key in `application.properties`, or when a complete `CLOUDINARY_URL` is set. Keep the secret in the environment; do not commit it. Image URLs can be entered directly when Cloudinary is not configured. `ADMIN_EMAIL` and `ADMIN_PASSWORD` (12+ characters) create the first admin account on startup. Admin access is at `/admin`.
 
+## Demo data
+
+The configured Neon database has a demo owner (`demo@dineflow.local`), a restaurant (`demo-bistro`), three categories, seven dishes, four tables, and three sample orders. Open `/m/demo-bistro` in the frontend to view the public menu.
+
+To seed another database, set `DINEFLOW_DEMO_SEED=true` and `DINEFLOW_DEMO_PASSWORD` to a password of at least 12 characters in the backend process environment, then start the backend. The seed runs only when enabled and adds missing demo records without duplicating them. If the demo owner already exists, rerunning the seed does not change its password.
+
 ## Backend packages
 
 The Spring Boot application starts in `com.dineflow`, so it scans the packages below it:
@@ -35,7 +41,7 @@ The Spring Boot application starts in `com.dineflow`, so it scans the packages b
 | `entity` | JPA entities, one class per file |
 | `repository` | Spring Data repositories, one interface per file |
 | `security` | JWT tokens, request filter, rate limiting, and HTTP security |
-| `config` | WebSocket setup and admin bootstrap |
+| `config` | WebSocket setup, admin bootstrap, and opt-in demo seed |
 | `exception` | Application exceptions |
 | `advices` | Global REST exception handler |
 
@@ -48,7 +54,7 @@ The REST base URL is `/api`. Public menu and order routes are under `/api/public
 - `cd frontend && npm test && npm run build && npm run lint`
 - `cd backend && ./mvnw test`
 
-The tests cover cart isolation, token tampering, rejection of closed restaurants or dishes outside the restaurant, and an HTTP owner-to-guest ordering flow using a test-only H2 database. Flyway V1 and Spring Boot startup were also verified against the configured Neon database; the HTTP integration test still uses test-only H2.
+The tests cover cart isolation, token tampering, rejection of closed restaurants or dishes outside the restaurant, an HTTP owner-to-guest ordering flow, and idempotent demo seeding using a test-only H2 database. Flyway V1, Spring Boot startup, and the demo seed were also verified against the configured Neon database; the HTTP integration tests still use test-only H2.
 
 ## Design and component sources
 
