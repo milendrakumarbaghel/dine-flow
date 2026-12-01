@@ -1,3 +1,0 @@
-package com.dineflow;
-import java.util.*; import org.springframework.http.*; import org.springframework.web.bind.*; import org.springframework.web.bind.annotation.*; import org.springframework.web.method.annotation.*;
-@RestControllerAdvice class ApiError { @ExceptionHandler({IllegalArgumentException.class,NoSuchElementException.class}) ResponseEntity<?> bad(Exception e){return ResponseEntity.badRequest().body(Map.of("error",e.getMessage()==null?"Invalid request":e.getMessage()));} @ExceptionHandler(MethodArgumentNotValidException.class) ResponseEntity<?> invalid(MethodArgumentNotValidException e){return ResponseEntity.badRequest().body(Map.of("error",e.getBindingResult().getAllErrors().getFirst().getDefaultMessage()));} }

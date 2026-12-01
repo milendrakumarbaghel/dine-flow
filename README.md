@@ -12,16 +12,32 @@ DineFlow is a local-first restaurant QR ordering application. Owners can registe
 ## Local setup
 
 1. The backend defaults to the configured Neon PostgreSQL database. For another database, set `DATABASE_URL` and `DATABASE_USER`.
-2. Set `DATABASE_PASSWORD` from [.env.example](.env.example). For a stable JWT signing key, also set `JWT_SECRET`; local startup generates a temporary key when it is absent. Environment variables must be exported in the shell that starts Spring Boot. Set `FRONTEND_URL` to the browser-accessible URL. For phone testing on a LAN, use your computer's LAN IP for both `FRONTEND_URL` and the Vite URLs below.
+2. The local Neon database password is configured in `backend/src/main/resources/application.properties`. For a stable JWT signing key, set `JWT_SECRET`; local startup generates a temporary key when it is absent. Set `FRONTEND_URL` to the browser-accessible URL. For phone testing on a LAN, use your computer's LAN IP for both `FRONTEND_URL` and the Vite URLs below.
 3. In `backend`, run `./mvnw spring-boot:run` or use an installed Maven. Flyway creates the schema at startup.
 4. In `frontend`, run `npm install`, copy `.env.example` to `.env.local`, adjust the URLs, then run `npm run dev -- --host 0.0.0.0`.
 5. Open the frontend URL, register an owner, create a restaurant, add a category and dish, add a table, then download its QR code from the owner workspace. Scan it to place a dine-in order.
 
 If using a phone, the backend and frontend must both be reachable from the phone. A QR code generated with `localhost` works only on the same computer.
 
-If using IntelliJ, open **Run → Edit Configurations → DineFlowApplication → Environment variables**. Set `DATABASE_PASSWORD` to only the Neon password (the `npg_...` part), without quotes, a URL, or a trailing space. IntelliJ does not load `.env.example` automatically. If the log says `password authentication failed for user 'neondb_owner'`, check that environment variable and any `DATABASE_URL`/`DATABASE_USER` overrides in the same configuration.
+If using IntelliJ, run `DineFlowApplication` directly. If the log says `password authentication failed for user 'neondb_owner'`, check for any `SPRING_DATASOURCE_PASSWORD`, `DATABASE_URL`, or `DATABASE_USER` overrides in its run configuration.
 
 Cloudinary upload is enabled when `CLOUDINARY_API_SECRET` is set for the cloud name and API key in `application.properties`, or when a complete `CLOUDINARY_URL` is set. Keep the secret in the environment; do not commit it. Image URLs can be entered directly when Cloudinary is not configured. `ADMIN_EMAIL` and `ADMIN_PASSWORD` (12+ characters) create the first admin account on startup. Admin access is at `/admin`.
+
+## Backend packages
+
+The Spring Boot application starts in `com.dineflow`, so it scans the packages below it:
+
+| Package | Contents |
+| --- | --- |
+| `controller` | REST endpoints and request handling |
+| `dto` | Request records and validation |
+| `service` | Authentication and image upload logic |
+| `entity` | JPA entities, one class per file |
+| `repository` | Spring Data repositories, one interface per file |
+| `security` | JWT tokens, request filter, rate limiting, and HTTP security |
+| `config` | WebSocket setup and admin bootstrap |
+| `exception` | Application exceptions |
+| `advices` | Global REST exception handler |
 
 ## API and security
 

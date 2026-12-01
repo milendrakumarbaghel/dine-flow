@@ -1,3 +1,4 @@
-package com.dineflow;
-import org.junit.jupiter.api.Test; import org.springframework.test.util.ReflectionTestUtils; import static org.junit.jupiter.api.Assertions.*;
+package com.dineflow.security;
+import com.dineflow.entity.AppUser;
+import com.dineflow.repository.*; import com.dineflow.security.*; import org.junit.jupiter.api.Test; import org.springframework.test.util.ReflectionTestUtils; import static org.junit.jupiter.api.Assertions.*;
 class TokensTest { @Test void tokensRejectTampering(){Tokens t=new Tokens();ReflectionTestUtils.setField(t,"secret","long-local-test-secret-123456789");AppUser u=new AppUser();u.setId(7L);u.setRole("OWNER");String token=t.issue(u);assertEquals(7L,t.verify(token));assertNull(t.verify(token+"x"));} @Test void generatesEphemeralKeyWhenUnset(){Tokens first=new Tokens();first.secret="";first.initialize();Tokens second=new Tokens();second.secret="";second.initialize();assertNotEquals(first.secret,second.secret);AppUser u=new AppUser();u.setId(7L);u.setRole("OWNER");String token=first.issue(u);assertEquals(7L,first.verify(token));assertNull(second.verify(token));} }
