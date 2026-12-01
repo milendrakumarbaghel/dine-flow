@@ -1,4 +1,5 @@
 import ThemeToggle from "../components/ui/ThemeToggle";
+import axios from "axios";
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -89,9 +90,24 @@ export default function Owner() {
       navigate("/login", { replace: true });
   }, [navigate]);
   useEffect(() => {
+    if (
+      restaurantsFailed &&
+      axios.isAxiosError(restaurantsError) &&
+      restaurantsError.response?.status === 401
+    ) {
+      localStorage.removeItem("accessToken");
+      localStorage.removeItem("refreshToken");
+      navigate("/login", { replace: true });
+    }
+  }, [restaurantsFailed, restaurantsError, navigate]);
+  useEffect(() => {
     if (restaurants.length && id === null) setId(restaurants[0].id);
   }, [restaurants, id]);
   const r = restaurants.find((x) => x.id === id);
+  const ownerAccessDenied =
+    restaurantsFailed &&
+    axios.isAxiosError(restaurantsError) &&
+    restaurantsError.response?.status === 403;
   const base = `/owner/restaurants/${id}`;
   const { data: categories = [] } = useQuery<Category[]>({
     queryKey: ["categories", id],
@@ -281,13 +297,23 @@ export default function Owner() {
         ) : restaurantsFailed ? (
           <section className="owner-section">
             <div className="empty-state" role="alert">
-              <h2>Couldn’t load your restaurants.</h2>
-              <p>{message(restaurantsError)}</p>
+              <h2>
+                {ownerAccessDenied
+                  ? "You can’t access this workspace."
+                  : "Couldn’t load your restaurants."}
+              </h2>
+              <p>
+                {ownerAccessDenied
+                  ? "Your session may have expired, or this account may not have owner access. Sign in again with an owner account."
+                  : message(restaurantsError)}
+              </p>
               <button
                 className="button owner-empty-action"
-                onClick={() => void refetchRestaurants()}
+                onClick={
+                  ownerAccessDenied ? signout : () => void refetchRestaurants()
+                }
               >
-                Try again
+                {ownerAccessDenied ? "Sign in again" : "Try again"}
               </button>
             </div>
           </section>
