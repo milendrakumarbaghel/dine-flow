@@ -72,14 +72,21 @@ export default function Owner() {
   const [busy, setBusy] = useState(false);
   const [editingDish, setEditingDish] = useState<Dish | null>(null);
   const [editingCategory, setEditingCategory] = useState<Category | null>(null);
-  const { data: restaurants = [] } = useQuery<Restaurant[]>({
+  const {
+    data: restaurants = [],
+    isPending: restaurantsPending,
+    isError: restaurantsFailed,
+    error: restaurantsError,
+    refetch: refetchRestaurants,
+  } = useQuery<Restaurant[]>({
     queryKey: ["restaurants"],
     queryFn: async () => (await api.get("/owner/restaurants")).data,
     enabled: !!localStorage.getItem("accessToken"),
   });
   const [id, setId] = useState<number | null>(null);
   useEffect(() => {
-    if (!localStorage.getItem("accessToken")) navigate("/login", { replace: true });
+    if (!localStorage.getItem("accessToken"))
+      navigate("/login", { replace: true });
   }, [navigate]);
   useEffect(() => {
     if (restaurants.length && id === null) setId(restaurants[0].id);
@@ -186,20 +193,36 @@ export default function Owner() {
           </select>
         )}
         <nav className="owner-nav">
-          {navItems.map(([name, Icon]) => (
-            <button
-              className={tab === name ? "active" : ""}
-              key={name}
-              onClick={() => {
-                setTab(name);
-                setMobile(false);
-              }}
-            >
-              <Icon size={19} />
-              {name}
-            </button>
-          ))}
+          {navItems.map(([name, Icon]) => {
+            const requiresRestaurant = ![
+              "Overview",
+              "Restaurant",
+              "Settings",
+            ].includes(name);
+            const unavailable = requiresRestaurant && !r;
+            return (
+              <button
+                className={tab === name ? "active" : ""}
+                key={name}
+                disabled={unavailable}
+                title={unavailable ? "Create a restaurant first" : undefined}
+                onClick={() => {
+                  setTab(name);
+                  setMobile(false);
+                }}
+              >
+                <Icon size={19} />
+                {name}
+              </button>
+            );
+          })}
         </nav>
+        {!restaurantsPending && !restaurantsFailed && !r && (
+          <p className="sidebar-hint">
+            Create a restaurant to unlock your menu, tables, QR codes, and
+            orders.
+          </p>
+        )}
         <div className="sidebar-bottom">
           <button onClick={signout}>
             <LogOut size={18} /> Log out
@@ -239,7 +262,52 @@ export default function Owner() {
             {error}
           </div>
         )}
-        {!r ? (
+        {tab === "Settings" ? (
+          <section className="owner-section">
+            <h2>Account settings</h2>
+            <p>Signed in to DineFlow.</p>
+            <div className="theme-setting">
+              <span>Appearance</span>
+              <ThemeToggle />
+            </div>
+            <button className="outline-button" onClick={signout}>
+              Log out
+            </button>
+          </section>
+        ) : restaurantsPending ? (
+          <section className="owner-section">
+            <div className="empty-state">Loading your restaurants…</div>
+          </section>
+        ) : restaurantsFailed ? (
+          <section className="owner-section">
+            <div className="empty-state" role="alert">
+              <h2>Couldn’t load your restaurants.</h2>
+              <p>{message(restaurantsError)}</p>
+              <button
+                className="button owner-empty-action"
+                onClick={() => void refetchRestaurants()}
+              >
+                Try again
+              </button>
+            </div>
+          </section>
+        ) : !r && tab === "Overview" ? (
+          <section className="owner-section">
+            <div className="empty-state">
+              <h2>Your workspace starts with a restaurant.</h2>
+              <p>
+                Create one to manage categories, menu items, tables, QR codes,
+                and orders.
+              </p>
+              <button
+                className="button owner-empty-action"
+                onClick={() => setTab("Restaurant")}
+              >
+                Create restaurant
+              </button>
+            </div>
+          </section>
+        ) : !r ? (
           <section className="owner-section">
             <div className="empty-state">
               <h2>Let’s create your restaurant.</h2>
@@ -693,19 +761,6 @@ export default function Owner() {
                   }
                   busy={busy}
                 />
-              </section>
-            )}
-            {tab === "Settings" && (
-              <section className="owner-section">
-                <h2>Account settings</h2>
-                <p>Signed in to DineFlow.</p>
-                <div className="theme-setting">
-                  <span>Appearance</span>
-                  <ThemeToggle />
-                </div>
-                <button className="outline-button" onClick={signout}>
-                  Log out
-                </button>
               </section>
             )}
           </>

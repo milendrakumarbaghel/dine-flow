@@ -1253,13 +1253,23 @@ footer .brand {
   text-align: left;
   font-size: 0.84rem;
 }
-.owner-nav button:hover,
+.owner-nav button:hover:not(:disabled),
 .owner-nav button.active {
   background: #ffffff17;
   color: #fff;
 }
+.owner-nav button:disabled {
+  color: #84978b;
+  cursor: not-allowed;
+}
 .owner-nav button.active {
   box-shadow: inset 3px 0 #e96f50;
+}
+.sidebar-hint {
+  color: #9eb2a1;
+  font-size: 0.72rem;
+  line-height: 1.5;
+  margin: 14px 15px;
 }
 .sidebar-bottom {
   margin-top: auto;
@@ -1341,6 +1351,9 @@ footer .brand {
 .empty-state h3 {
   color: #1d2924;
   margin: 15px 0 5px;
+}
+.owner-empty-action {
+  margin-top: 20px;
 }
 .admin-form {
   display: grid;
