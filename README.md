@@ -12,7 +12,7 @@ DineFlow is a local-first restaurant QR ordering application. Owners can registe
 ## Local setup
 
 1. The backend defaults to the configured Neon PostgreSQL database. For another database, set `DATABASE_URL` and `DATABASE_USER`.
-2. The local Neon database password is configured in `backend/src/main/resources/application.properties`. For a stable JWT signing key, set `JWT_SECRET`; local startup generates a temporary key when it is absent. Set `FRONTEND_URL` to the browser-accessible URL. For phone testing on a LAN, use your computer's LAN IP for both `FRONTEND_URL` and the Vite URLs below.
+2. Copy `backend/src/main/resources/application.properties.example` to `backend/src/main/resources/application.properties` for a new local checkout. Set `DATABASE_PASSWORD` in your environment or enter it only in that ignored local file. For a stable JWT signing key, set `JWT_SECRET`; local startup generates a temporary key when it is absent. Set `FRONTEND_URL` to the browser-accessible URL. For phone testing on a LAN, use your computer's LAN IP for both `FRONTEND_URL` and the Vite URLs below.
 3. In `backend`, run `./mvnw spring-boot:run` or use an installed Maven. Flyway creates the schema at startup.
 4. In `frontend`, run `npm install`, copy `.env.example` to `.env.local`, adjust the URLs, then run `npm run dev -- --host 0.0.0.0`.
 5. Open the frontend URL, register an owner, create a restaurant, add a category and dish, add a table, then download its QR code from the owner workspace. Scan it to place a dine-in order.
@@ -28,6 +28,23 @@ Cloudinary upload is enabled when `CLOUDINARY_API_SECRET` is set for the cloud n
 The configured Neon database has a demo owner (`demo@dineflow.local`), a restaurant (`demo-bistro`), three categories, seven dishes, four tables, and three sample orders. Open `/m/demo-bistro` in the frontend to view the public menu.
 
 To seed another database, set `DINEFLOW_DEMO_SEED=true` and `DINEFLOW_DEMO_PASSWORD` to a password of at least 12 characters in the backend process environment, then start the backend. The seed runs only when enabled and adds missing demo records without duplicating them. If the demo owner already exists, rerunning the seed does not change its password.
+
+## Deploy the backend on Render
+
+The root [render.yaml](render.yaml) defines a Docker web service for the `backend` folder. Connect this repository through Render's **New → Blueprint** flow. Render prompts for the database values; the frontend URL is already configured:
+
+| Variable | Value |
+| --- | --- |
+| `DATABASE_URL` | A JDBC URL such as `jdbc:postgresql://<host>/<database>?sslmode=require` (without credentials) |
+| `DATABASE_USER` | Your Neon database user |
+| `DATABASE_PASSWORD` | Your Neon database password |
+| `FRONTEND_URL` | Set by the Blueprint to `https://dine-flow-mauve.vercel.app` |
+
+Render generates `JWT_SECRET`. Add `CLOUDINARY_API_SECRET` or `CLOUDINARY_URL` in Render's Environment page if image uploads are needed. Leave `DINEFLOW_DEMO_SEED` unset on the deployed service. The Docker build uses `application-render.properties`, which reads secrets from the environment, and excludes the local `application.properties` from its build context. Check `/api/public/health` on the deployed backend after the service becomes live.
+
+The local `application.properties` is now ignored by Git, but its previous committed versions remain in Git history. Rotate the Neon password before making the repository public or deploying it, then update the ignored local file and Render's `DATABASE_PASSWORD` value.
+
+For a deployed frontend, set `VITE_API_URL=https://<backend-host>/api` and `VITE_WS_URL=wss://<backend-host>/ws` in its build environment, then rebuild it. The backend's `FRONTEND_URL` must match that frontend origin.
 
 ## Backend packages
 

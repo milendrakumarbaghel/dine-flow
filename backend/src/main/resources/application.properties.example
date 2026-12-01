@@ -2,7 +2,7 @@ spring.application.name=dineflow
 server.port=${PORT:8080}
 spring.datasource.url=${DATABASE_URL:jdbc:postgresql://ep-hidden-scene-bd2asio7-pooler.c-8.us-east-2.aws.neon.tech/neondb?sslmode=require&channelBinding=require}
 spring.datasource.username=${DATABASE_USER:neondb_owner}
-spring.datasource.password=npg_HDXm3ZvTC5bq
+spring.datasource.password=${DATABASE_PASSWORD}
 # Allow a brief retry when Neon DNS or its pooler is waking up.
 spring.datasource.hikari.connection-timeout=10000
 spring.datasource.hikari.initialization-fail-timeout=30000
