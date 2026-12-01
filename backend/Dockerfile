@@ -12,6 +12,7 @@ FROM eclipse-temurin:25-jre-noble
 WORKDIR /app
 COPY --from=build /app/target/dineflow-1.0.0.jar app.jar
 ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=70.0"
+ENV SPRING_PROFILES_ACTIVE=render
 EXPOSE 10000
 USER 10001
 CMD ["java", "-jar", "app.jar"]

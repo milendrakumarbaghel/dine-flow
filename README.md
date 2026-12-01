@@ -33,6 +33,8 @@ To seed another database, set `DINEFLOW_DEMO_SEED=true` and `DINEFLOW_DEMO_PASSW
 
 The root [render.yaml](render.yaml) defines a Docker web service for the `backend` folder. Connect this repository through Render's **New → Blueprint** flow. Render prompts for the database values; the frontend URL is already configured:
 
+If you create a Docker web service manually, set **Root Directory** to `backend`, **Dockerfile Path** to `./Dockerfile`, and leave **Docker Build Context Directory** empty. The Docker image defaults to the `render` Spring profile. Manually created services do not receive the Blueprint's generated `JWT_SECRET`, so set a long random `JWT_SECRET` in Render's Environment page.
+
 | Variable | Value |
 | --- | --- |
 | `DATABASE_URL` | A JDBC URL such as `jdbc:postgresql://<host>/<database>?sslmode=require` (without credentials) |
