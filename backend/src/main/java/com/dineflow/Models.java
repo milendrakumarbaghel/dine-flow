@@ -1,0 +1,12 @@
+package com.dineflow;
+import jakarta.persistence.*; import java.math.BigDecimal; import java.time.*; import java.util.*; import lombok.*;
+@MappedSuperclass @Getter @Setter abstract class BaseEntity { @Id @GeneratedValue(strategy=GenerationType.IDENTITY) Long id; @Column(name="created_at",insertable=false,updatable=false) Instant createdAt; @Column(name="updated_at",insertable=false,updatable=false) Instant updatedAt; }
+@Entity @Table(name="users") @Getter @Setter class AppUser extends BaseEntity { String name; String email; String password; String phone; String role="OWNER"; boolean active=true; }
+@Entity @Table(name="restaurants") @Getter @Setter class Restaurant extends BaseEntity { @Column(name="owner_id") Long ownerId; String name; String slug; String description; String logoUrl; String address; String phone; String email; LocalTime openingTime; LocalTime closingTime; boolean open=true; boolean active=true; }
+@Entity @Table(name="categories") @Getter @Setter class Category extends BaseEntity { Long restaurantId; String name; int displayOrder; boolean active=true; }
+@Entity @Table(name="menu_items") @Getter @Setter class MenuItem extends BaseEntity { Long restaurantId; Long categoryId; String name; String description; BigDecimal price; String imageUrl; String foodType="VEGETARIAN"; String tag; boolean available=true; boolean active=true; }
+@Entity @Table(name="restaurant_tables") @Getter @Setter class DiningTable extends BaseEntity { Long restaurantId; String tableNumber; UUID publicIdentifier; boolean active=true; }
+@Entity @Table(name="orders") @Getter @Setter class CustomerOrder extends BaseEntity { Long restaurantId; Long tableId; String orderNumber; UUID trackingToken; UUID idempotencyKey; String customerName; String customerPhone; String orderType; String status="NEW"; BigDecimal subtotal; BigDecimal taxAmount=BigDecimal.ZERO; BigDecimal totalAmount; String specialInstructions; }
+@Entity @Table(name="order_items") @Getter @Setter class OrderItem extends BaseEntity { Long orderId; Long menuItemId; String itemName; BigDecimal unitPrice; int quantity; BigDecimal totalPrice; }
+@Entity @Table(name="order_status_history") @Getter @Setter class OrderStatusHistory extends BaseEntity { Long orderId; String previousStatus; String newStatus; Long changedBy; }
+@Entity @Table(name="refresh_tokens") @Getter @Setter class RefreshToken extends BaseEntity { Long userId; String tokenHash; Instant expiryDate; boolean revoked=false; }
