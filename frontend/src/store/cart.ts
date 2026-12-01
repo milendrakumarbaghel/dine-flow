@@ -2,6 +2,7 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { Dish } from "../lib/api";
 type Line = { dish: Dish; quantity: number };
+export const EMPTY_CART: Line[] = [];
 type State = {
   carts: Record<string, Line[]>;
   add: (slug: string, dish: Dish) => void;

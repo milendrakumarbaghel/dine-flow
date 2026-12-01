@@ -1208,7 +1208,11 @@ footer .brand {
   padding: 27px 15px;
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
 }
 .sidebar .brand {
   margin: 0 14px 55px;
@@ -1230,6 +1234,9 @@ footer .brand {
 .owner-nav {
   display: grid;
   gap: 3px;
+  align-content: start;
+  min-height: 0;
+  overflow-y: auto;
 }
 .owner-nav button,
 .sidebar-bottom button {
@@ -1258,6 +1265,7 @@ footer .brand {
   margin-top: auto;
   border-top: 1px solid #ffffff20;
   padding-top: 15px;
+  flex: none;
 }
 .owner-main {
   flex: 1;

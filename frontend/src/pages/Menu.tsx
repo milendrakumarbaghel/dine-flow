@@ -11,7 +11,7 @@ import {
   UtensilsCrossed,
 } from "lucide-react";
 import { api, type Category, type Dish, type Restaurant } from "../lib/api";
-import { useCart } from "../store/cart";
+import { EMPTY_CART, useCart } from "../store/cart";
 type Data = {
   restaurant: Restaurant;
   categories: Category[];
@@ -33,7 +33,7 @@ export default function Menu() {
         })
       ).data,
   });
-  const lines = useCart((s) => s.carts[slug] || []);
+  const lines = useCart((s) => s.carts[slug] ?? EMPTY_CART);
   const add = useCart((s) => s.add);
   const change = useCart((s) => s.change);
   const count = lines.reduce((n, l) => n + l.quantity, 0);

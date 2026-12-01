@@ -8,13 +8,13 @@ import {
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, ArrowRight, Minus, Plus } from "lucide-react";
 import { api, message } from "../lib/api";
-import { useCart } from "../store/cart";
+import { EMPTY_CART, useCart } from "../store/cart";
 export default function Checkout() {
   const { slug = "" } = useParams();
   const [params] = useSearchParams();
   const nav = useNavigate();
   const table = params.get("table");
-  const lines = useCart((s) => s.carts[slug] || []);
+  const lines = useCart((s) => s.carts[slug] ?? EMPTY_CART);
   const change = useCart((s) => s.change);
   const clear = useCart((s) => s.clear);
   const sync = useCart((s) => s.sync);
