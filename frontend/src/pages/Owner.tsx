@@ -79,7 +79,7 @@ export default function Owner() {
   });
   const [id, setId] = useState<number | null>(null);
   useEffect(() => {
-    if (!localStorage.getItem("accessToken")) navigate("/login");
+    if (!localStorage.getItem("accessToken")) navigate("/login", { replace: true });
   }, [navigate]);
   useEffect(() => {
     if (restaurants.length && id === null) setId(restaurants[0].id);
@@ -154,7 +154,7 @@ export default function Owner() {
   function signout() {
     localStorage.removeItem("accessToken");
     localStorage.removeItem("refreshToken");
-    navigate("/login");
+    navigate("/login", { replace: true });
   }
   return (
     <div className="owner-shell">

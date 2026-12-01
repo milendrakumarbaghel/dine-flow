@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   ArrowLeft,
@@ -21,6 +21,16 @@ export default function Auth({ mode }: { mode: "login" | "register" }) {
   const nav = useNavigate();
   const [show, setShow] = useState(false);
   const [error, setError] = useState("");
+  useEffect(() => {
+    if (!localStorage.getItem("accessToken")) return;
+    let active = true;
+    api.get("/auth/me").then(({ data }) => {
+      if (active) nav(data.role === "ADMIN" ? "/admin" : "/owner", { replace: true });
+    }).catch(() => {
+      // A stale or unavailable session leaves the sign-in form usable.
+    });
+    return () => { active = false; };
+  }, [nav]);
   const {
     register,
     handleSubmit,
@@ -46,7 +56,9 @@ export default function Auth({ mode }: { mode: "login" | "register" }) {
       const r = await api.post("/auth/" + mode, values);
       localStorage.setItem("accessToken", r.data.accessToken);
       localStorage.setItem("refreshToken", r.data.refreshToken);
-      nav(r.data.user.role === "ADMIN" ? "/admin" : "/owner");
+      nav(r.data.user.role === "ADMIN" ? "/admin" : "/owner", {
+        replace: true,
+      });
     } catch (e) {
       setError(message(e));
     }

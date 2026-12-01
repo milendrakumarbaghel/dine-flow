@@ -39,7 +39,7 @@ export default function Admin() {
   function logout() {
     localStorage.removeItem("accessToken");
     localStorage.removeItem("refreshToken");
-    nav("/login");
+    nav("/login", { replace: true });
   }
   return (
     <main className="admin-page">

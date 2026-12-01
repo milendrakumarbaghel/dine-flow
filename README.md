@@ -48,6 +48,8 @@ The local `application.properties` is now ignored by Git, but its previous commi
 
 For a deployed frontend, set `VITE_API_URL=https://<backend-host>/api` and `VITE_WS_URL=wss://<backend-host>/ws` in its build environment, then rebuild it. The backend's `FRONTEND_URL` must match that frontend origin.
 
+For Vercel, set the project's root directory to `frontend`. The `frontend/vercel.json` rewrite serves `index.html` for direct visits and refreshes on React Router paths such as `/owner` and `/m/demo-bistro`.
+
 ## Backend packages
 
 The Spring Boot application starts in `com.dineflow`, so it scans the packages below it:
